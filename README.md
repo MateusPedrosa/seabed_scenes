@@ -4,7 +4,10 @@ Generate random, realistic seabed scenes: rocky terrain, kelp forests, sand, mud
 the odd out-of-place object. Each scene is a Blender file plus maps that say exactly what is where (depth, habitat,
 objects), so it can be used as ground truth.
 
-![A generated scene](docs/images/overview.jpg)
+<p>
+  <img src="docs/images/overview.jpg" alt="A generated scene" width="49%">
+  <img src="docs/images/overview_2.jpg" alt="Another generated scene" width="49%">
+</p>
 
 One number, the **seed**, decides everything random in a scene. The same seed always gives the same scene; a new seed
 gives a new scene drawn from the same rules and the same assets.
@@ -117,9 +120,13 @@ are in metres: x east, y north, z up, with the origin at the scene centre and th
 
 ![Map of a scene](docs/images/scene_map.jpg)
 
+![Map of another scene](docs/images/scene_map_2.jpg)
+
 Down-looking camera images:
 
 ![Camera views: kelp, gravel, rock, sand](docs/images/camera_views.jpg)
+
+![Camera views of another scene: kelp, gravel, rock, mud](docs/images/camera_views_2.jpg)
 
 ## Change the rules
 
