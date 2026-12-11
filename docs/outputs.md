@@ -63,9 +63,8 @@ a forward-looking sonar.
 | `trajectory.yaml` | settings and statistics |
 | `trajectory.png` | the path on the habitat map, what the sensors cover, and the depth profile |
 
-- **Height.** The vehicle flies 2 m above the seabed, and higher where it must clear rocks and kelp. It stays level and
-  never climbs or dives steeper than 45°.
-- **Line spacing.** Pass 1 gives 20 % overlap between neighbouring images. Pass 2 uses the widest spacing at which the
-  sonar still sees the whole survey area.
+- **Height.** The vehicle flies at a set height above the seabed (2 m by default), and higher where it must clear rocks and
+  kelp. It stays level and never climbs or dives steeper than 45°.
+- **Line spacing.** 2.2 m for the camera pass and 12 m for the sonar pass, by default.
 
-To change speed, height, spacing or the sensors, run `tools/make_trajectory.py` yourself (`--help` lists the options).
+To change speed, height, spacing or the sensors, edit [`templates/trajectory.yaml`](../templates/trajectory.yaml).

@@ -13,8 +13,8 @@ One number, the **seed**, decides everything random in a scene. The same seed al
 gives a new scene drawn from the same rules and the same assets.
 
 **Contents:** [What you need](#what-you-need) · [Install](#install) · [Get the assets](#get-the-assets) ·
-[Make scenes](#make-scenes) · [What you get](#what-you-get) · [Change the rules](#change-the-rules) ·
-[Troubleshooting](#troubleshooting) · [Credits](#credits-and-licences)
+[Make scenes](#make-scenes) · [What you get](#what-you-get) · [Survey trajectory](#survey-trajectory) ·
+[Change the rules](#change-the-rules) · [Troubleshooting](#troubleshooting) · [Credits](#credits-and-licences)
 
 ---
 
@@ -95,7 +95,7 @@ finished steps are skipped.
 | `--seed 7 8 9` | make these scenes (left out: random seeds) |
 | `--count 5` | how many random scenes to make |
 | `--strength strong\|weak\|none` | how strongly habitats follow the terrain (default `strong`). The same seed with another strength keeps the same terrain |
-| `--trajectory` | also plan a survey path for an underwater vehicle |
+| `--trajectory` | also plan a [survey path](#survey-trajectory) for an underwater vehicle |
 | `--no_render` | skip the test images |
 | `--force` | redo finished steps |
 | `--help` | all options |
@@ -115,8 +115,10 @@ Everything is in `scenes/s<seed>/`. The main files:
 
 The full list is in [docs/outputs.md](docs/outputs.md).
 
-A scene is 120 m × 120 m, with a 60 m × 60 m survey area in the middle (the dashed square on the maps). Coordinates
-are in metres: x east, y north, z up, with the origin at the scene centre and the water surface at z = 0.
+Each scene is a square with a smaller survey area in the middle (the dashed square on the maps). The template sets both
+sizes (`grid: size_m` and `survey_size_m`).
+
+Coordinates are in metres: x east, y north, z up, with the origin at the scene centre and the water surface at z = 0.
 
 ![Map of a scene](docs/images/scene_map.jpg)
 
@@ -124,15 +126,65 @@ are in metres: x east, y north, z up, with the origin at the scene centre and th
 
 Down-looking camera images:
 
-![Camera views: kelp, gravel, rock, sand](docs/images/camera_views.jpg)
+<p>
+  <img src="docs/images/camera_views.jpg" alt="Camera views: kelp, gravel, rock, sand" width="49%">
+  <img src="docs/images/camera_views_2.jpg" alt="Camera views of another scene: kelp, gravel, rock, mud" width="49%">
+</p>
 
-![Camera views of another scene: kelp, gravel, rock, mud](docs/images/camera_views_2.jpg)
+## Survey trajectory
+
+A scene can come with a path for an underwater vehicle that covers the survey area:
+
+```bash
+.venv/bin/python tools/make_scene.py --seed 7 --trajectory
+```
+
+It also works on a scene you have already made. The vehicle makes two passes over the area:
+
+1. **Camera pass:** parallel lines at a set distance from each other, for the down-looking camera.
+2. **Sonar pass:** wider-spaced lines at right angles to the first pass, for a forward-looking sonar.
+
+The vehicle follows the seabed at a set height, and climbs to clear rocks, objects and kelp. With the settings provided
+(2 m height, 1 m/s), the survey takes about 40 minutes.
+
+![Example trajectory](docs/images/trajectory.jpg)
+
+The result is in `scenes/s<seed>/master_strong/trajectory/`:
+
+| File | What it is |
+|---|---|
+| `trajectory.csv` | the path: positions over time, with heading and height above the seabed |
+| `trajectory.png` | plots of the path, what the camera and sonar cover, and the depth profile |
+| `trajectory.yaml` | settings and statistics |
+
+### Change the trajectory
+
+All the settings are in [`templates/trajectory.yaml`](templates/trajectory.yaml), with a comment explaining each one:
+
+| Section | What you can change |
+|---|---|
+| `vehicle` | speed, positions per second, steepest climb, turn radius |
+| `height` | height above the seabed, and the clearance over rocks, objects and kelp |
+| `camera_pass` | line direction, distance between lines |
+| `sonar_pass` | on or off, distance between lines |
+
+Choose the distance between lines from your own camera and sonar, and how much overlap you want.
+
+To try something, copy the file, edit the copy and pass it:
+
+```bash
+cp templates/trajectory.yaml my_trajectory.yaml
+.venv/bin/python tools/make_scene.py --seed 7 --trajectory my_trajectory.yaml
+```
+
+On a scene you have already made, this only redoes the trajectory, replacing the previous one.
 
 ## Change the rules
 
 All the rules are in one file, [`templates/e1_ig.yaml`](templates/e1_ig.yaml): how common each
 habitat is, where it tends to be, how much grows there, which objects appear and how often. For example:
 
+- **larger or smaller scenes:** change `size_m` and `survey_size_m` under `grid` (larger scenes need more memory and time)
 - **more kelp forest:** raise `habitat: classes: kelp_forest: prevalence`
 - **more out-of-place objects:** raise `mean_count` under `anomalies`
 - **denser shell beds:** raise `shell_bed` under `dressing: shell`

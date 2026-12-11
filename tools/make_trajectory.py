@@ -1,17 +1,17 @@
 """Survey trajectory for a built scene, with a figure to check it over the map. Two passes:
 
-  pass 1  camera lawnmower: lines along --line_dir (default N-S), spacing from the down-camera footprint at the target
-          altitude with --side_overlap, no run-in (the camera looks straight down).
-  pass 2  sonar cross lawnmower, perpendicular to pass 1, with a larger spacing: the largest spacing (0.5 m steps)
-          for which the forward-looking sonar (FLS), on this pass alone, sees at least --sonar_coverage of the survey
-          area. Every survey cell is then seen by the FLS while heading N or S (pass 1) and while heading E or W
-          (pass 2). Lines run --sonar_runin_m past the survey edges on both sides (default --fls_range, capped so
-          lines and turns stay inside the scene): the FLS only looks ahead, so a line must start before the edge
-          for its first metres to be seen.
+  pass 1  camera lawnmower: lines along --line_dir (default N-S), --line_spacing apart, no run-in (the camera looks
+          straight down).
+  pass 2  sonar cross lawnmower for the forward-looking sonar (FLS): lines perpendicular to pass 1, --sonar_spacing
+          apart. The FLS then sees the area heading N or S (pass 1) and heading E or W (pass 2). Lines run
+          --sonar_runin_m past the survey edges on both sides (capped so lines and turns stay inside the scene): the
+          FLS only looks ahead, so a line must start before the edge for its first metres to be seen.
   A smooth transition joins the end of pass 1 to the start of pass 2 (cubic Hermite curve).
 
     .venv/bin/python tools/make_trajectory.py --build <scene>/master_strong \\
-        --layers <scene>/layers/<name> --template templates/e1_ig.yaml
+        --layers <scene>/layers/<name> --template templates/e1_ig.yaml [--config templates/trajectory.yaml]
+
+All settings are in the config file; every one of them is also an option here, which overrides the file.
 
 Depth, from the build's bathymetry (dem_final / dem_objects / dem_full .tif, written by ig_scene.py):
   z_required = max( smoothed seabed (dem_final)                     + altitude,
@@ -20,11 +20,11 @@ Depth, from the build's bathymetry (dem_final / dem_objects / dem_full .tif, wri
                       + kelp clearance where kelp covers >= canopy_cover of the footprint, else plant clearance )
 then along the track the lowest depth profile that stays above z_required and never climbs or descends faster
 than --max_climb per metre. The vehicle stays level (roll = pitch = 0); the camera looks straight down, image width
-across track; the FLS looks forward, tilted --fls_tilt down.
+across track; the FLS looks forward, tilted 12 deg down.
 
-FLS coverage model (defaults: Gemini 1200ikd HF, 120 x 12 deg, 12 deg down, crop to 20 m): a cell of
-the top surface (dem_full, 0.5 m mean) is seen from a pose if its range is <= --fls_range and it lies inside the
-horizontal and vertical apertures. No acoustic shadowing (relief hiding cells behind it) and no lever arm.
+FLS coverage, reported for a Gemini 1200ikd (HF, 120 x 12 deg, 12 deg down, crop to 20 m; FLS below): a cell of the top
+surface (dem_full, 0.5 m mean) is seen from a pose if it is in range and inside the horizontal and vertical apertures.
+No acoustic shadowing (relief hiding cells behind it) and no lever arm. It does not change the path.
 
 Writes into <build>/trajectory/:
   trajectory.csv   one pose per 1/rate s: t, ENU (x east, y north, z up, yaw from east CCW) and
@@ -48,43 +48,63 @@ from matplotlib.colors import LightSource, ListedColormap  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
 from scipy import ndimage  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from seabed_scenes.quicklook import HABITAT_COLORS  # noqa: E402
-
-CAMERA = dict(fx_px=464.713, width=640, height=480)   # same pinhole as seabed_scenes/auv_rig.py
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--build", type=Path, required=True)
 ap.add_argument("--layers", type=Path, required=True)
 ap.add_argument("--template", type=Path, required=True)
-ap.add_argument("--altitude", type=float, default=2.0, help="target altitude above the seabed, m")
-ap.add_argument("--obstacle_clearance", type=float, default=1.0, help="m above rock, boulders, corals, objects")
-ap.add_argument("--obstacle_radius", type=float, default=1.0,
+ap.add_argument("--config", type=Path, default=ROOT / "templates/trajectory.yaml",
+                help="settings file; the options below override it")
+ap.add_argument("--altitude", type=float, help="target altitude above the seabed, m")
+ap.add_argument("--obstacle_clearance", type=float, help="m above rock, boulders, corals, objects")
+ap.add_argument("--obstacle_radius", type=float,
                 help="horizontal radius (m) checked for obstacles: vehicle half-length + margin")
-ap.add_argument("--kelp_clearance", type=float, default=2.0, help="m above a closed kelp canopy")
-ap.add_argument("--canopy_cover", type=float, default=0.3,
+ap.add_argument("--kelp_clearance", type=float, help="m above a closed kelp canopy")
+ap.add_argument("--canopy_cover", type=float,
                 help="kelp cover under the footprint from which kelp counts as a canopy to fly above")
-ap.add_argument("--plant_clearance", type=float, default=0.5, help="m above isolated kelp plants (below canopy_cover)")
-ap.add_argument("--side_overlap", type=float, default=0.2, help="image overlap between pass-1 lines at the target altitude")
-ap.add_argument("--speed", type=float, default=1.0, help="m/s")
-ap.add_argument("--rate", type=float, default=2.0, help="poses per second (= camera frame rate)")
-ap.add_argument("--line_dir", choices=["NS", "EW"], default="NS", help="pass-1 line direction (pass 2 is perpendicular)")
-ap.add_argument("--max_climb", type=float, default=1.0,
+ap.add_argument("--plant_clearance", type=float, help="m above isolated kelp plants (below canopy_cover)")
+ap.add_argument("--line_spacing", type=float, help="distance between pass-1 lines, m")
+ap.add_argument("--speed", type=float, help="m/s")
+ap.add_argument("--rate", type=float, help="poses per second (= camera frame rate)")
+ap.add_argument("--line_dir", choices=["NS", "EW"], help="pass-1 line direction (pass 2 is perpendicular)")
+ap.add_argument("--max_climb", type=float,
                 help="max climb / descent per metre along track (1.0 = 45 deg; 0.3 = 17 deg, a flight-style AUV)")
-ap.add_argument("--margin_m", type=float, default=0.0, help="extend pass-1 lines beyond the survey edge")
-ap.add_argument("--no_sonar_pass", action="store_true", help="pass 1 only")
-ap.add_argument("--sonar_spacing", type=float, default=None, help="pass-2 line spacing, m (default: largest that "
-                "reaches --sonar_coverage)")
-ap.add_argument("--sonar_coverage", type=float, default=1.0, help="share of survey cells pass 2 alone must see")
-ap.add_argument("--sonar_runin_m", type=float, default=None, help="pass-2 lines extend this far past the survey "
-                "edges (default: --fls_range)")
-ap.add_argument("--turn_radius", type=float, default=3.0, help="max turn radius of the pass-2 U-turns, m")
-ap.add_argument("--fls_hfov", type=float, default=120.0, help="FLS horizontal aperture, deg")
-ap.add_argument("--fls_vfov", type=float, default=12.0, help="FLS vertical aperture, deg")
-ap.add_argument("--fls_tilt", type=float, default=12.0, help="FLS tilt below horizontal, deg")
-ap.add_argument("--fls_range", type=float, default=20.0, help="FLS max range used, m")
+ap.add_argument("--margin_m", type=float, help="extend pass-1 lines beyond the survey edge")
+ap.add_argument("--no_sonar_pass", dest="sonar_pass", action="store_false", help="pass 1 only")
+ap.add_argument("--sonar_spacing", type=float, help="distance between pass-2 lines, m")
+ap.add_argument("--sonar_runin_m", type=float, help="pass-2 lines extend this far past the survey edges")
+ap.add_argument("--turn_radius", type=float, help="max radius of the U-turns between lines, m")
 a = ap.parse_args()
-runin = a.fls_range if a.sonar_runin_m is None else a.sonar_runin_m
+
+
+def load_config(path):
+    """Settings of the config file as {name: value}; every setting must be there, under the name of its option."""
+    cfg = {k: v for section in yaml.safe_load(path.read_text()).values() for k, v in (section or {}).items()}
+    names = {x.dest for x in ap._actions} - {"help", "build", "layers", "template", "config"}
+    if cfg.keys() != names:
+        wrong = [f"unknown setting: {k}" for k in sorted(cfg.keys() - names)]
+        wrong += [f"missing setting: {k}" for k in sorted(names - cfg.keys())]
+        sys.exit(f"{path}:\n  " + "\n  ".join(wrong))
+    if cfg["line_dir"] not in ("NS", "EW"):
+        sys.exit(f"{path}: line_dir must be NS or EW, not {cfg['line_dir']}")
+    if not isinstance(cfg["sonar_pass"], bool):
+        sys.exit(f"{path}: sonar_pass must be true or false, not {cfg['sonar_pass']}")
+    for k, v in cfg.items():
+        if k not in ("line_dir", "sonar_pass") and (isinstance(v, bool) or not isinstance(v, (int, float))):
+            sys.exit(f"{path}: {k} must be a number, not {v}")
+    return cfg
+
+
+ap.set_defaults(**load_config(a.config))                        # options given on the command line still win
+a = ap.parse_args()
+if min(a.line_spacing, a.sonar_spacing) <= 0:
+    sys.exit("line_spacing and sonar_spacing must be larger than 0")
+CAMERA = dict(fx_px=464.713, width=640, height=480)   # same pinhole as seabed_scenes/auv_rig.py
+FLS = dict(hfov=120.0, vfov=12.0, tilt=12.0, range=20.0)      # Gemini 1200ikd, for the reported sonar coverage
+runin = a.sonar_runin_m
 
 spec = yaml.safe_load(a.template.read_text())
 half_sv = spec["grid"]["survey_size_m"] / 2
@@ -101,10 +121,10 @@ if runin > runin_max:
     print(f"pass-2 run-in capped at {runin_max:.1f} m (scene edge)", flush=True)
     runin = runin_max
 
-# footprint at the target altitude; pass-1 lines spaced so neighbouring images overlap by side_overlap
+# camera footprint at the target altitude
 fw = a.altitude * CAMERA["width"] / CAMERA["fx_px"]            # across track
 fl = a.altitude * CAMERA["height"] / CAMERA["fx_px"]           # along track
-spacing = fw * (1 - a.side_overlap)
+spacing = a.line_spacing
 r_fp = int(round(0.5 * math.hypot(fw, fl) / res))             # obstacles anywhere under the footprint
 is_kelp = full - objects > 0.5                                 # tall dressing = kelp
 kelp_top = ndimage.maximum_filter(np.where(is_kelp, full, -np.inf), size=2 * r_fp + 1)
@@ -210,12 +230,12 @@ def fls_seen(x, y, z, yaw, every_m=0.5):
     """Boolean per survey grid cell: seen by the FLS from any of the poses (subsampled every every_m)."""
     d = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(y)))])
     idx = np.searchsorted(d, np.arange(0, d[-1], every_m))
-    t, hh, hv = math.radians(a.fls_tilt), math.radians(a.fls_hfov / 2), math.radians(a.fls_vfov / 2)
+    t, hh, hv = math.radians(FLS['tilt']), math.radians(FLS['hfov'] / 2), math.radians(FLS['vfov'] / 2)
     seen = np.zeros(len(GX), bool)
     for i in idx:
         dx, dy, dn = GX - x[i], GY - y[i], z[i] - GZ               # dn = depth of the cell below the sensor
         r2 = dx * dx + dy * dy + dn * dn
-        m = r2 <= a.fls_range ** 2
+        m = r2 <= FLS['range'] ** 2
         if not m.any():
             continue
         c, s = math.cos(yaw[i]), math.sin(yaw[i])
@@ -229,28 +249,15 @@ def fls_seen(x, y, z, yaw, every_m=0.5):
     return seen
 
 
-def swath_halfwidth(h):
-    """Lateral reach (m) of the FLS on flat ground at altitude h (one side)."""
-    f, lat = np.meshgrid(np.arange(0, a.fls_range, 0.05), np.arange(0, a.fls_range, 0.05))
-    t = math.radians(a.fls_tilt)
-    rng = np.sqrt(f**2 + lat**2 + h**2)
-    bore = f * math.cos(t) + h * math.sin(t)
-    elev = np.degrees(np.arcsin((-f * math.sin(t) + h * math.cos(t)) / rng))
-    ok = (rng <= a.fls_range) & (np.abs(np.degrees(np.arctan2(lat, bore))) <= a.fls_hfov / 2) & \
-         (np.abs(elev) <= a.fls_vfov / 2)
-    return float(lat[ok].max()) if ok.any() else 0.0, float(np.hypot(f, 0)[ok].min()) if ok.any() else 0.0
-
-
 # pass 1
 segs1 = [(xy, i, 1) for xy, i in lawnmower(offsets(spacing), -half_sv - a.margin_m, half_sv + a.margin_m,
-                                           a.line_dir, True, spacing / 2)]
+                                           a.line_dir, True, a.turn_radius)]
 segs = list(segs1)
 dir2 = "EW" if a.line_dir == "NS" else "NS"
 sonar = None
-if not a.no_sonar_pass:
+if a.sonar_pass:
     # pass 2 starts at the corner nearest the end of pass 1, heading back across the area
     end = segs1[-1][0][-1]
-    W, near = swath_halfwidth(a.altitude)
 
     def pass2(sp):
         offs = offsets(sp)
@@ -260,33 +267,13 @@ if not a.no_sonar_pass:
         along_end = end[0] if dir2 == "EW" else end[1]
         return lawnmower(offs, -half_sv - runin, half_sv + runin, dir2, along_end < 0, a.turn_radius)
 
-    def cover2(sp):
-        x, y, d, _, _ = concat([(xy, i, 2) for xy, i in pass2(sp)])
-        z = profile(x, y, d)
-        return fls_seen(x, y, z, heading(x, y)).mean()
-
-    if a.sonar_spacing is not None:
-        sp2 = a.sonar_spacing
-    else:
-        tried = []
-        sp2 = None
-        for sp in np.arange(math.floor(2 * W * 2) / 2, spacing, -0.5):
-            cv = cover2(sp)
-            tried.append((float(sp), round(float(cv), 4)))
-            print(f"pass 2 spacing {sp:.1f} m: FLS sees {cv * 100:.2f} % of the survey area", flush=True)
-            if cv >= a.sonar_coverage:
-                sp2 = float(sp)
-                break
-        if sp2 is None:
-            raise SystemExit(f"no pass-2 spacing reaches {a.sonar_coverage}: {tried}")
-    p2 = pass2(sp2)
+    p2 = pass2(a.sonar_spacing)
     first = p2[0][0]
     h0 = (segs1[-1][0][-1] - segs1[-1][0][-2])
     h1 = (first[1] - first[0])
     tr = hermite(end, h0 / np.linalg.norm(h0), first[0], h1 / np.linalg.norm(h1))
     segs += [(tr, -1, 0)] + [(xy, i, 2) for xy, i in p2]
-    sonar = dict(spacing_m=sp2, lines=int(sum(1 for _, i in p2 if i >= 0)), runin_m=runin,
-                 swath_halfwidth_flat_m=round(W, 2), near_ground_range_flat_m=round(near, 2))
+    sonar = dict(spacing_m=a.sonar_spacing, lines=int(sum(1 for _, i in p2 if i >= 0)), runin_m=runin)
 
 x, y, d, lid, pid = concat(segs)
 z = profile(x, y, d)
@@ -362,9 +349,9 @@ stats = dict(
         share_of_line_time_above_2_5m_altitude=round(float((alt[on1] > 2.5).mean()), 3),
         camera_coverage=dict(seen=round(float((cov[svm] > 0).mean()), 4), seen_twice=round(float((cov[svm] > 1).mean()), 4))),
     min_clearance_above_dem_full_m=round(float(alt_full.min()), 2),
-    fls=dict(model=dict(hfov_deg=a.fls_hfov, vfov_deg=a.fls_vfov, tilt_deg=a.fls_tilt, range_m=a.fls_range,
+    fls=dict(model=dict(hfov_deg=FLS['hfov'], vfov_deg=FLS['vfov'], tilt_deg=FLS['tilt'], range_m=FLS['range'],
                         shadowing="not modelled", surface="dem_full (top of kelp/objects), 0.5 m"),
-             seen_pass1_NS=round(float(fls1.mean()), 4), seen_pass2_EW=round(float(fls2.mean()), 4),
+             seen_pass1=round(float(fls1.mean()), 4), seen_pass2=round(float(fls2.mean()), 4),
              seen_both_directions=round(float((fls1 & fls2).mean()), 4)),
 )
 if sonar:
@@ -376,7 +363,7 @@ if sonar:
     params={k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}, camera=CAMERA, stats=stats,
     frames="ENU: x east, y north, z up (water surface 0), yaw from east CCW; NED: north, east, down, yaw from north CW "
            "(same origin = scene centre). Vehicle level (roll = pitch = 0), camera straight down, "
-           "FLS forward tilted down by fls_tilt.",
+           "FLS forward tilted 12 deg down.",
     rule="z >= max(seabed(1 m mean) + altitude, seabed/objects within obstacle_radius + obstacle_clearance, "
          "kelp tops under footprint + (kelp_clearance if kelp cover >= canopy_cover else plant_clearance)); "
          "then the lowest along-track profile above it with |dz/ds| <= max_climb"),
@@ -426,14 +413,14 @@ cat = (fls1.astype(int) + 2 * fls2.astype(int)).reshape(top.shape)
 ax3.imshow(cat, extent=(-half_sv, half_sv, -half_sv, half_sv), interpolation="nearest",
            cmap=ListedColormap(["#d62728", "#ff9896", "#aec7e8", "#2ca02c"]), vmin=-0.5, vmax=3.5)
 ax3.legend(handles=[Patch(color=c_, label=l_) for c_, l_ in
-                    [("#2ca02c", "seen heading N/S and E/W"), ("#ff9896", "only N/S (pass 1)"),
-                     ("#aec7e8", "only E/W (pass 2)"), ("#d62728", "not seen")]], loc="lower left", fontsize=8)
+                    [("#2ca02c", "seen in both passes"), ("#ff9896", f"only in pass 1 ({a.line_dir})"),
+                     ("#aec7e8", f"only in pass 2 ({dir2})"), ("#d62728", "not seen")]], loc="lower left", fontsize=8)
 fz = stats["fls"]
-ax3.set_title(f"FLS coverage of the survey area (no shadowing): pass 1 {fz['seen_pass1_NS'] * 100:.1f} %, "
-              f"pass 2 {fz['seen_pass2_EW'] * 100:.1f} %, both {fz['seen_both_directions'] * 100:.1f} %", fontsize=10)
+ax3.set_title(f"Gemini 1200ikd coverage (no shadowing): pass 1 {fz['seen_pass1'] * 100:.1f} %, "
+              f"pass 2 {fz['seen_pass2'] * 100:.1f} %, both {fz['seen_both_directions'] * 100:.1f} %", fontsize=10)
 zz = 12
 ax2.scatter(X[PID == 1], Y[PID == 1], c=alt[PID == 1], s=4, cmap="turbo", vmin=a.altitude, vmax=a.altitude + 3)
-i3 = np.nonzero(PID == 1)[0][(PID == 1).sum() // 3]
+i3 = np.nonzero(on1)[0][on1.sum() // 3]               # on a line, not in a turn
 ax2.set_xlim(X[i3] - zz, X[i3] + zz)
 ax2.set_ylim(Y[i3] - zz, Y[i3] + zz)
 ax2.set_title("close-up of pass 1", fontsize=10)
@@ -452,8 +439,7 @@ axp.set_ylabel("elevation (m)")
 axp.legend(loc="upper right", fontsize=9)
 axp.set_title("depth profile along one pass-1 line")
 fig.suptitle(f"{a.build}: survey trajectory (altitude {a.altitude:g} m, obstacles +{a.obstacle_clearance:g} m, "
-             f"kelp canopy +{a.kelp_clearance:g} m, single plants +{a.plant_clearance:g} m; FLS {a.fls_hfov:g} x "
-             f"{a.fls_vfov:g} deg, {a.fls_tilt:g} deg down, {a.fls_range:g} m)", fontsize=13)
+             f"kelp canopy +{a.kelp_clearance:g} m, single plants +{a.plant_clearance:g} m)", fontsize=13)
 fig.tight_layout()
 fig.savefig(out / "trajectory.png", dpi=80)
 print(yaml.safe_dump(stats, sort_keys=False))

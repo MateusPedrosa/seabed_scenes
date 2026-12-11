@@ -62,12 +62,13 @@ def make(seed, a, spec):
         log / f"master_{a.strength}.log", a.mem, 4 * 3600)))
     if a.trajectory:
         jobs.append(("4. Survey trajectory", master / "trajectory/trajectory.yaml", lambda: run_python(
-            ["tools/make_trajectory.py", "--build", master, "--layers", layers, "--template", a.template],
-            log / f"trajectory_{a.strength}.log")))
+            ["tools/make_trajectory.py", "--build", master, "--layers", layers, "--template", a.template,
+             "--config", a.trajectory], log / f"trajectory_{a.strength}.log")))
 
     redo = a.force
     for label, marker, fn in jobs:
-        if marker.exists() and not redo:
+        # the trajectory takes seconds and its settings file may have changed: always redo it
+        if marker.exists() and not redo and not label.startswith("4."):
             print(f"  {label}: already done")
             continue
         redo = True                                     # a redone step invalidates the ones after it
@@ -91,7 +92,8 @@ def main():
     ap.add_argument("--count", type=int, default=1, help="how many random scenes (without --seed)")
     ap.add_argument("--strength", choices=["strong", "weak", "none"], default="strong",
                     help="how strongly habitats follow the terrain")
-    ap.add_argument("--trajectory", action="store_true", help="also plan a survey trajectory")
+    ap.add_argument("--trajectory", type=Path, nargs="?", const=ROOT / "templates/trajectory.yaml", metavar="FILE",
+                    help="also plan a survey trajectory, with the settings in FILE (default templates/trajectory.yaml)")
     ap.add_argument("--no_render", action="store_true", help="skip the test images")
     ap.add_argument("--samples", type=int, default=128, help="render quality of the test images")
     ap.add_argument("--template", type=Path, default=ROOT / "templates/e1_ig.yaml")
@@ -101,6 +103,10 @@ def main():
     ap.add_argument("--force", action="store_true", help="redo finished steps")
     a = ap.parse_args()
     a.out, a.template = a.out.resolve(), a.template.resolve()
+    if a.trajectory:
+        a.trajectory = a.trajectory.resolve()
+        if not a.trajectory.exists():
+            sys.exit(f"Trajectory settings not found: {a.trajectory}")
     spec = yaml.safe_load(a.template.read_text())
     check_assets(spec)
     if a.seed is None:

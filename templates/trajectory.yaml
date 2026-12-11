@@ -1,0 +1,30 @@
+# Survey trajectory settings, used by tools/make_trajectory.py (and by tools/make_scene.py --trajectory).
+# Lengths are in metres, angles in degrees. To keep several setups, copy this file and pass the copy:
+#     .venv/bin/python tools/make_scene.py --seed 7 --trajectory my_trajectory.yaml
+# The size of the survey area is set in the scene template (grid: survey_size_m).
+
+vehicle:
+  speed: 1.0                # m/s
+  rate: 2.0                 # positions saved per second (= camera frame rate)
+  max_climb: 1.0            # steepest climb or dive, metres per metre travelled (1.0 = 45 deg, 0.3 = 17 deg)
+  turn_radius: 3.0          # largest radius of the turns between lines
+
+height:                     # the vehicle flies as low as these all allow
+  altitude: 2.0             # target height above the seabed
+  obstacle_clearance: 1.0   # at least this far above rocks, boulders, corals and objects ...
+  obstacle_radius: 1.0      # ... within this horizontal distance
+  kelp_clearance: 2.0       # above dense kelp
+  canopy_cover: 0.3         # kelp counts as dense from this share of the camera image (0 to 1)
+  plant_clearance: 0.5      # above single kelp plants
+
+camera_pass:                # pass 1: parallel lines over the survey area
+  line_dir: NS              # NS (north-south) or EW (east-west); pass 2 is at right angles to it
+  line_spacing: 2.2         # distance between lines
+  margin_m: 0.0             # extend the lines past the edge of the survey area
+
+sonar_pass:                 # pass 2: lines at right angles to pass 1, for a forward-looking sonar (or other forward-looking sensors)
+  sonar_pass: true          # false: camera pass only
+  # Distance between lines. Choose it from your sonar's specs (range, opening angle) and the overlap you want between
+  # lines. 12 m suits a Tritech Gemini 1200ikd (120 deg wide, 20 m range).
+  sonar_spacing: 12.0
+  sonar_runin_m: 20.0       # extend the lines past the survey area, because the sonar looks ahead: use its range
