@@ -1,8 +1,18 @@
 # seabed_scenes
 
-Generate random, realistic seabed scenes: rocky terrain, kelp forests, sand, mud, gravel, boulders, corals, shells and
-the odd out-of-place object. Each scene is a Blender file plus maps that say exactly what is where (depth, habitat,
-objects), so it can be used as ground truth.
+Generate realistic seabed scenes in which the benthic cover is correlated with bathymetry features.
+
+## Motivation
+
+Study the relationship between remote sensing priors (e.g. bathymetry) and _in situ_ measurements and train machine learning models with synthetic data for predicting benthic cover. In nature, benthic habitats follow the shape of the seabed, and these scenes reproduce that with artificial correlations.
+
+The correlation can be set to strong, weak or none. The terrain and the exact habitat rules change from scene to scene.
+
+Each scene is a Blender file, with maps of the depth, habitats and objects that can be used as ground truth.
+
+The terrain and most of the assets are generated with [Infinigen](https://github.com/princeton-vl/infinigen). A few parts
+are adapted from [infinigenBenthic](https://github.com/hdoi5324/infinigenBenthic), a version of Infinigen for underwater
+scenes.
 
 <p>
   <img src="docs/images/overview.jpg" alt="A generated scene" width="49%">
@@ -74,7 +84,9 @@ This gets every asset the scenes use:
 - **Photo textures and scanned objects** (sand, mud, gravel, tyre, wheel rim, vase) are downloaded from
   [Poly Haven](https://polyhaven.com).
 - **Kelp, urchins, corals, shells, crabs, rocks...** are generated on your computer with Infinigen, from fixed seeds.
-- **Seaweed and leather coral** come with this repository.
+  The kelp uses settings from infinigenBenthic, and the plastic bag uses its code. Both are included in this repository,
+  so you don't need to install infinigenBenthic.
+- **Seaweed and leather coral**, also made with Infinigen, come ready-made in `assets/prebuilt/`.
 
 It should end with `All assets are ready.` You can stop it at any time and run it again: it continues where it left
 off. `--check` only checks what you have.
@@ -182,7 +194,7 @@ On a scene you have already made, this only redoes the trajectory, replacing the
 ## Change the rules
 
 All the rules are in one file, [`templates/e1_ig.yaml`](templates/e1_ig.yaml): how common each
-habitat is, where it tends to be, how much grows there, which objects appear and how often. For example:
+habitat is, which terrain it prefers, how much grows there, which objects appear and how often. For example:
 
 - **larger or smaller scenes:** change `size_m` and `survey_size_m` under `grid` (larger scenes need more memory and time)
 - **more kelp forest:** raise `habitat: classes: kelp_forest: prevalence`
