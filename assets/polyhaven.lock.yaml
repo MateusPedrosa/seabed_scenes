@@ -1,0 +1,520 @@
+# Poly Haven assets (all CC0-1.0) used by the scenes: the exact files, with their checksums.
+# Downloaded and checked by tools/setup_assets.py.
+textures:
+  dense_sand:
+    info:
+      id: dense_sand
+      name: Dense Sand
+      license: CC0-1.0
+      authors:
+        Dimitrios Savva: All
+      source: https://polyhaven.com/a/dense_sand
+      dimensions_mm:
+      - 1800.0000715255737
+      - 1800.0000715255737
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dense_sand/dense_sand_diff_2k.jpg
+        size: 2803876
+        sha256: b2e3f157c315b9645d23e55d54b4c2c8fec39e5114001cbbc9a797ed27a06980
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/dense_sand/dense_sand_disp_2k.png
+        size: 6180715
+        sha256: 4e520fa3163723e2e0bfbd4cb1897a1323202fe9111910986ceeca1f1cea198e
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dense_sand/dense_sand_nor_gl_2k.jpg
+        size: 3923081
+        sha256: 22a97f0fb874ab6976c7ad566c09e776d4c191b074ed5fa258cdb29a2e83a7c6
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dense_sand/dense_sand_rough_2k.jpg
+        size: 1926419
+        sha256: e8ea428bb774ac990e7f656f18ff1ddb012ecc147b4b479dfd04491654e202c7
+  damp_sand:
+    info:
+      id: damp_sand
+      name: Damp Sand
+      license: CC0-1.0
+      authors:
+        eye-candy.xyz: All
+      source: https://polyhaven.com/a/damp_sand
+      dimensions_mm:
+      - 2039.9997234344482
+      - 2039.9997234344482
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_sand/damp_sand_diff_2k.jpg
+        size: 3944799
+        sha256: 31225a161db73c919a2e6bb780d0e9b16df77a8f4d13cfb9d0ed815093b43483
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/damp_sand/damp_sand_disp_2k.png
+        size: 9258697
+        sha256: b579cb1fa57df50789145f9856a3f22bde35f95b1f3b4e25e7fa799f3f1d8de8
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_sand/damp_sand_nor_gl_2k.jpg
+        size: 5318803
+        sha256: cac8c7c14656a7acafd33ea980ff45b3956adac20420a26429a8b51df9922727
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_sand/damp_sand_rough_2k.jpg
+        size: 2331934
+        sha256: 7dabfbd6f9343efe4c8448a3795b4dda889c08ab90f6a1a4f989c397c1e686e6
+  damp_beach_sand_02:
+    info:
+      id: damp_beach_sand_02
+      name: Damp Beach Sand 02
+      license: CC0-1.0
+      authors:
+        Dimitrios Savva: All
+      source: https://polyhaven.com/a/damp_beach_sand_02
+      dimensions_mm:
+      - 1870.0000047683716
+      - 1870.0000047683716
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_diff_2k.jpg
+        size: 3384840
+        sha256: 9c502efd588ac0d89d4b983a3287e88a7d627d85407729a6a08f9e259cef19e7
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/damp_beach_sand_02/damp_beach_sand_02_disp_2k.png
+        size: 6206480
+        sha256: 2a175a3990ff68acb869fc87e407130c1bffc9c8fd712c988078b0c9fc743dc3
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_nor_gl_2k.jpg
+        size: 3253130
+        sha256: 5ccb06ef5c6b3695d91c250fb4393aac414f25a428e5445a217240bde5397cfe
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_rough_2k.jpg
+        size: 2974814
+        sha256: 5829bc673e3ac1725aaf8d17e01aa367a72adb001fc56e1e4cbd9fb5e3551009
+  sand_02:
+    info:
+      id: sand_02
+      name: Sand 02
+      license: CC0-1.0
+      authors:
+        Charlotte Baglioni: All
+      source: https://polyhaven.com/a/sand_02
+      dimensions_mm:
+      - 2140.000104904175
+      - 2140.000104904175
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_02/sand_02_diff_2k.jpg
+        size: 4368947
+        sha256: 8d19fa2a0bdec258e9d6a84afcb7ea866506e6b461d75e65792d0865c0043b88
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sand_02/sand_02_disp_2k.png
+        size: 6697934
+        sha256: 098cc7c7e5e35e25c9aef25f3a4bd4d221bf31b662502bec0e9a2d76b202d020
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_02/sand_02_nor_gl_2k.jpg
+        size: 5297796
+        sha256: 5c9d6190fa352c6a2f6183a4283148655d4f300804573891bae50ad8acec332e
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_02/sand_02_rough_2k.jpg
+        size: 1901680
+        sha256: 62e4eba3e9379a0dcbca2066f510593fe52bb9539d4fe5c439dd8dbace4bee20
+  coast_sand_04:
+    info:
+      id: coast_sand_04
+      name: Coast Sand 04
+      license: CC0-1.0
+      authors:
+        Rob Tuytel: Photography, Processing
+        Dario Barresi: Processing
+      source: https://polyhaven.com/a/coast_sand_04
+      dimensions_mm:
+      - 3940.000057220459
+      - 3940.000057220459
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_04/coast_sand_04_diff_2k.jpg
+        size: 4264697
+        sha256: 02744081f9aef538b829b00db8ef9d5a11d25c22fc439d5acb4c4353d7dcd4dc
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/coast_sand_04/coast_sand_04_disp_2k.png
+        size: 6620506
+        sha256: 8af7d277a640f975a1956a64face1cc6e3429adae542410671da716b4e93987f
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_04/coast_sand_04_nor_gl_2k.jpg
+        size: 5418999
+        sha256: c2cd2fdd652229e0f4978ac7d6db2935d9845bcccb3dadecb01d6005221e17df
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_04/coast_sand_04_rough_2k.jpg
+        size: 2037593
+        sha256: 392c34ec2b154a614074fd9eafd25ad7dfa253c2d60c00bb28bcdad272410da2
+  brown_mud_02:
+    info:
+      id: brown_mud_02
+      name: Brown Mud 02
+      license: CC0-1.0
+      authors:
+        Rob Tuytel: All
+      source: https://polyhaven.com/a/brown_mud_02
+      dimensions_mm:
+      - 1299.996018409729
+      - 1299.996018409729
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_diff_2k.jpg
+        size: 2163682
+        sha256: 5c735b1df784ab1990f4e209c55d27fa4e7a19508e40484ed5aa783266783726
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_02/brown_mud_02_disp_2k.png
+        size: 1647509
+        sha256: c4eae3aba4cb23e967eb3b2c3cbf4cd6dd82830906233dc76c4048884c5fd2d7
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_nor_gl_2k.jpg
+        size: 4234657
+        sha256: 3d6eec0adba8fd514d5634c56f806ad40206975c3ef17de1e2468b9e3ebcf719
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_rough_2k.jpg
+        size: 1662813
+        sha256: 00ef047ecda114930311efd31cbdb371c7a236f211a00f1dfeb6b1b73ac2f674
+  brown_mud_03:
+    info:
+      id: brown_mud_03
+      name: Brown Mud 03
+      license: CC0-1.0
+      authors:
+        Rob Tuytel: All
+      source: https://polyhaven.com/a/brown_mud_03
+      dimensions_mm:
+      - 1299.996018409729
+      - 1299.996018409729
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_03/brown_mud_03_diff_2k.jpg
+        size: 2133326
+        sha256: 57a87dae26769677578ab53b8829fe9b1e4dfec1ae1726f2942ce99fc73f400b
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_03/brown_mud_03_disp_2k.png
+        size: 8370805
+        sha256: fac05fffc977b0b2c522660532aac6cbb541471936caa216e03b409073c6977d
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_03/brown_mud_03_nor_gl_2k.jpg
+        size: 3728131
+        sha256: 4d9ea1c9321618dbde7bdb2287fae85b646e4bd7b27c294a3475096d30b33880
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_03/brown_mud_03_rough_2k.jpg
+        size: 1159072
+        sha256: d4beda6f00e1d0bd431360037569cb7807c38a4f3a5102c256f3c24a4bc0e860
+  gravelly_sand:
+    info:
+      id: gravelly_sand
+      name: Gravelly Sand
+      license: CC0-1.0
+      authors:
+        Dario Barresi: All
+      source: https://polyhaven.com/a/gravelly_sand
+      dimensions_mm:
+      - 2480.0000190734863
+      - 2480.0000190734863
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_diff_2k.jpg
+        size: 4402825
+        sha256: cdab7130a67bc70f8c241b9ab2cd41b731d2baf1ec533939a333573b80070dd6
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/gravelly_sand/gravelly_sand_disp_2k.png
+        size: 6549537
+        sha256: c25baa34c381fcf18fbb132bc52a2eb8ec0fc339f0b30f3585defc06cc34a972
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_nor_gl_2k.jpg
+        size: 5955314
+        sha256: 191985454de9403961aab2a6ffd33b6ca1e4c2715712e03f3c928a8140322719
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_rough_2k.jpg
+        size: 1825952
+        sha256: da39087ed3beced52f7ca68f77610ecaa048113c33e49a47cb6e7d930733fcaa
+  sandy_gravel_02:
+    info:
+      id: sandy_gravel_02
+      name: Sandy Gravel 02
+      license: CC0-1.0
+      authors:
+        Dario Barresi: All
+      source: https://polyhaven.com/a/sandy_gravel_02
+      dimensions_mm:
+      - 2529.9999713897705
+      - 2529.9999713897705
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sandy_gravel_02/sandy_gravel_02_diff_2k.jpg
+        size: 4097984
+        sha256: db0d563089e4a4e2f6da0172297168718c9bd4413ff7912f0180bfda33b8c2b3
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandy_gravel_02/sandy_gravel_02_disp_2k.png
+        size: 6811910
+        sha256: c3bc477d7b24a836e04a300a32b30c72077294e3fe77bbc72ce98f20749e0c01
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sandy_gravel_02/sandy_gravel_02_nor_gl_2k.jpg
+        size: 5311499
+        sha256: ad1e336887cb37b7d3dd1ce4719ab393425fa715dffaffe01381d97d207d2248
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sandy_gravel_02/sandy_gravel_02_rough_2k.jpg
+        size: 1732319
+        sha256: e34b6cf6f59bd17293eca5b629d2a8af8d544587c61d5ec5002e25d6c72de851
+  rocky_gravel:
+    info:
+      id: rocky_gravel
+      name: Rocky Gravel
+      license: CC0-1.0
+      authors:
+        Dario Barresi: Processing
+        Dimitrios Savva: Photography
+      source: https://polyhaven.com/a/rocky_gravel
+      dimensions_mm:
+      - 1809.999942779541
+      - 1809.999942779541
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_gravel/rocky_gravel_diff_2k.jpg
+        size: 4832644
+        sha256: 641b0a87d3c793c1670f6e6c68f4799e8c5045268b5c42632b8a4b6dddef4697
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rocky_gravel/rocky_gravel_disp_2k.png
+        size: 7165073
+        sha256: 265ed30519843be15118da2427ba1ad02b5f52441d8ab9960cd35de849c7b114
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_gravel/rocky_gravel_nor_gl_2k.jpg
+        size: 5922074
+        sha256: 12769e23229fa996ac5b8173410304cbe6f536baf69969def7c2d0ee1d8fc2a3
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_gravel/rocky_gravel_rough_2k.jpg
+        size: 2007455
+        sha256: 47d06ece401731cf1cf7b72f636bc3ffc6d36b5728841cc22c04e876e236617d
+  river_small_rocks:
+    info:
+      id: river_small_rocks
+      name: River Small Rocks
+      license: CC0-1.0
+      authors:
+        Rob Tuytel: Photography, Processing
+        Rico Cilliers: Minor adjustment
+      source: https://polyhaven.com/a/river_small_rocks
+      dimensions_mm:
+      - 2900.0000953674316
+      - 2900.0003337860107
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/river_small_rocks/river_small_rocks_diff_2k.jpg
+        size: 3908784
+        sha256: 656a20860f5960cc0f442dd425bfe4607052ab1749efdde35d60c5df9639beac
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/river_small_rocks/river_small_rocks_disp_2k.png
+        size: 7757746
+        sha256: 32216ca0d31a15489cb166afff2756ff90c6cac77bb6af0c30bfdebbe2c676bc
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/river_small_rocks/river_small_rocks_nor_gl_2k.jpg
+        size: 4999539
+        sha256: 4468fc6354767fd959b74e4cb7095d061e533268189c2336e03cb0be1bddc250
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/river_small_rocks/river_small_rocks_rough_2k.jpg
+        size: 2489596
+        sha256: 8f9f6104716d3a3af9330dc32905e7f1d5ee3183a7204e2cedecb0b8e3902b42
+  shell_floor_01:
+    info:
+      id: shell_floor_01
+      name: Shell Floor 01
+      license: CC0-1.0
+      authors:
+        Rob Tuytel: All
+      source: https://polyhaven.com/a/shell_floor_01
+      dimensions_mm:
+      - 3000
+      - 3000
+      res: 2k
+      maps:
+        diff: diff.jpg
+        nor_gl: nor_gl.jpg
+        rough: rough.jpg
+        disp: disp.png
+    files:
+      diff.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/shell_floor_01/shell_floor_01_diff_2k.jpg
+        size: 2951451
+        sha256: a092f47a4c40c035e53c1734ee36c8084a6827d3c859cd2119af80b1bff36849
+      disp.png:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/shell_floor_01/shell_floor_01_disp_2k.png
+        size: 7948608
+        sha256: 1f6fa7cd5ad3c7526db6d913fdf8e78a3bdd2b972fd5a1f3ae4a6edf3c7c7203
+      nor_gl.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/shell_floor_01/shell_floor_01_nor_gl_2k.jpg
+        size: 5045141
+        sha256: d4b631a0bbde2584cd4ae7457ef653ce85c89c6a1e6418dc7e4a40d6158bcea6
+      rough.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/shell_floor_01/shell_floor_01_rough_2k.jpg
+        size: 1449616
+        sha256: d43a9ffaea84df1bc6e0604e286cc711697ca8c8d9cc63360f90918c5ccba704
+models:
+  old_tyre:
+    info:
+      id: old_tyre
+      name: Old Tyre
+      license: CC0-1.0
+      authors:
+        MP: All
+      source: https://polyhaven.com/a/old_tyre
+      polycount: 2880
+      dimensions_mm:
+      - 600.0000238418579
+      - 164.99999910593033
+      - 600.0000238418579
+      res: 2k
+    files:
+      old_tyre.bin:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/old_tyre/old_tyre.bin
+        size: 84160
+        sha256: 659e7982c2de92ca1d13194c97bf112b6dec22d91daecc88e3912d37ce1b7252
+      old_tyre_2k.gltf:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/old_tyre/old_tyre_2k.gltf
+        size: 2734
+        sha256: 718887df6f9c3870e83c37a599204bb6b1503e659c5ba4964fffc72a8183927a
+      textures/old_tyre_arm_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_tyre/old_tyre_arm_2k.jpg
+        size: 3056768
+        sha256: 2a5bcb0b7a9f447de60bbf6f492dc01059dcbbfe94cf67eee8c5e1b2892ff5eb
+      textures/old_tyre_diff_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_tyre/old_tyre_diff_2k.jpg
+        size: 2557591
+        sha256: fc84489da73f20898deb28c85a6a392e1d752a6f57be0f45be55edfa088b48c9
+      textures/old_tyre_nor_gl_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/old_tyre/old_tyre_nor_gl_2k.jpg
+        size: 2969610
+        sha256: 46b54580adcc86af76d80c1e524c268e36fa7a46dade269fafb1109bf56a6df1
+  rusted_wheel_rim_01:
+    info:
+      id: rusted_wheel_rim_01
+      name: Rusted Wheel Rim 01
+      license: CC0-1.0
+      authors:
+        John Hutcheson: All
+      source: https://polyhaven.com/a/rusted_wheel_rim_01
+      polycount: 16440
+      dimensions_mm:
+      - 402.85147726535797
+      - 154.13154661655426
+      - 395.4814374446869
+      res: 2k
+    files:
+      rusted_wheel_rim_01.bin:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rusted_wheel_rim_01/rusted_wheel_rim_01.bin
+        size: 654048
+        sha256: 2dd5797a812d482f432b2a475c78dfddaa1a3e88f27d8d2d2cfebc3852737f5e
+      rusted_wheel_rim_01_2k.gltf:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rusted_wheel_rim_01/rusted_wheel_rim_01_2k.gltf
+        size: 3748
+        sha256: 98f9b62abd0ecb7d926fee45f4445a0e31fa30a83092c8b8724c186ce3a73c73
+      textures/rusted_wheel_rim_01_arm_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rusted_wheel_rim_01/rusted_wheel_rim_01_arm_2k.jpg
+        size: 2014744
+        sha256: 62c3c2b772f14f0f77eaf9a6d52ea61c6677718cc3a982c7c099710ae55d6b65
+      textures/rusted_wheel_rim_01_diff_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rusted_wheel_rim_01/rusted_wheel_rim_01_diff_2k.jpg
+        size: 1839110
+        sha256: 8ff8c9a59c7956068a0295129dec360887ce7d5428819eaba32701a6c9776bfa
+      textures/rusted_wheel_rim_01_nor_gl_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rusted_wheel_rim_01/rusted_wheel_rim_01_nor_gl_2k.jpg
+        size: 3192611
+        sha256: dd367edb40d9d14a9c4f1395a195bf8b77b8b22f724e3f9b63e16cab96fd3992
+  antique_ceramic_vase_01:
+    info:
+      id: antique_ceramic_vase_01
+      name: Antique Ceramic Vase 01
+      license: CC0-1.0
+      authors:
+        James Ray Cock: All
+      source: https://polyhaven.com/a/antique_ceramic_vase_01
+      polycount: 9408
+      dimensions_mm:
+      - 255.02996146678925
+      - 255.02994656562805
+      - 439.553053722193
+      res: 2k
+    files:
+      antique_ceramic_vase_01.bin:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/antique_ceramic_vase_01/antique_ceramic_vase_01.bin
+        size: 217216
+        sha256: ff3224b67b0a20e5033e651c405382fbfcc26ceb034f8dc59065ea0e0b6b708e
+      antique_ceramic_vase_01_2k.gltf:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/antique_ceramic_vase_01/antique_ceramic_vase_01_2k.gltf
+        size: 2789
+        sha256: 08c2254b19143c7b2896ff484104b5c7c9fdc67b94550427abe21d397ac01221
+      textures/antique_ceramic_vase_01_arm_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/antique_ceramic_vase_01/antique_ceramic_vase_01_arm_2k.jpg
+        size: 244006
+        sha256: be7908d396587e9eaed4a7a9620865e9546c53dac435f80bfa7f17f2ee639829
+      textures/antique_ceramic_vase_01_diff_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/antique_ceramic_vase_01/antique_ceramic_vase_01_diff_2k.jpg
+        size: 590090
+        sha256: e93f8729d3d7271c85ef11833f5027aff3757af876638a2ac4248519a8211517
+      textures/antique_ceramic_vase_01_nor_gl_2k.jpg:
+        url: https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/antique_ceramic_vase_01/antique_ceramic_vase_01_nor_gl_2k.jpg
+        size: 110396
+        sha256: c49167b796d4cad7411b1b60bcff06367348ddd802031c49c8d00eeaea0649b6

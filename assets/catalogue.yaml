@@ -1,0 +1,58 @@
+# Every asset the scenes use, and how tools/setup_assets.py builds it into assets/ig_library/<id>/v<k>.blend.
+#
+# items:
+#   kind: factory    an Infinigen asset generator; one variant per seed (0, 1, 2, ...)
+#         preset     Infinigen generator with our parameters (tools/infinigen_*.py); one variant per listed seed
+#         polyhaven  a CC0 model from polyhaven.com (exact files in assets/polyhaven.lock.yaml)
+#         prebuilt   ready-made in assets/prebuilt/: Infinigen makes these a little differently on every run, so
+#                    the files themselves are shared
+#   size_m:   largest horizontal extent after scaling; left out = keep the source's real size
+#   height_m: scale to this height instead
+# sediments: the photo textures a template's sediment_layer / contact_zone can draw from.
+#   disp_m: relief height of the texture; ripples_m: sand ripple height
+
+variants: 4               # per procedural item
+
+items:
+  # sea urchins
+  - {id: urchin_droebachiensis, kind: preset, tool: infinigen_urchin.py, preset: droebachiensis, seeds: [0, 1, 2, 3], size_m: 0.065, source: Infinigen UrchinFactory (green sea urchin preset), license: BSD-3-Clause}
+  - {id: urchin_echinus, kind: preset, tool: infinigen_urchin.py, preset: echinus, seeds: [100, 101, 102, 103], size_m: 0.125, source: Infinigen UrchinFactory (edible sea urchin preset), license: BSD-3-Clause}
+  # rocks (they get the scene's rock material when the scene is built)
+  - {id: boulder_ig, kind: factory, factory: infinigen.assets.objects.rocks.boulder.BoulderFactory, size_m: 1.2, source: Infinigen BoulderFactory, license: BSD-3-Clause}
+  - {id: rock_ig, kind: factory, factory: infinigen.assets.objects.rocks.blender_rock.BlenderRockFactory, size_m: 0.35, source: Infinigen BlenderRockFactory, license: BSD-3-Clause}
+  # kelp and seaweed
+  - {id: kelp_canopy, kind: preset, tool: infinigen_kelp.py, preset: canopy, seeds: [0, 1, 2, 3], source: Infinigen KelpMonocotFactory (canopy preset), license: BSD-3-Clause}
+  - {id: kelp_juvenile, kind: preset, tool: infinigen_kelp.py, preset: juvenile, seeds: [100, 101, 102, 103], height_m: 0.4, source: Infinigen KelpMonocotFactory (juvenile preset), license: BSD-3-Clause}
+  - {id: seaweed_red, kind: prebuilt, source: Infinigen SeaweedFactory (red hue), license: BSD-3-Clause}
+  - {id: seaweed_stock, kind: prebuilt, source: Infinigen SeaweedFactory, license: BSD-3-Clause}
+  # corals (stand-ins for cold-water soft corals, sponges, anemones and coral colonies)
+  - {id: leather_coral, kind: prebuilt, source: Infinigen LeatherCoralFactory, license: BSD-3-Clause}
+  - {id: tube_coral, kind: factory, factory: infinigen.assets.objects.corals.generate.TubeCoralFactory, size_m: 0.2, source: Infinigen TubeCoralFactory, license: BSD-3-Clause}
+  - {id: star_coral, kind: factory, factory: infinigen.assets.objects.corals.generate.StarCoralFactory, size_m: 0.2, source: Infinigen StarCoralFactory, license: BSD-3-Clause}
+  - {id: bush_coral, kind: factory, factory: infinigen.assets.objects.corals.generate.BushCoralFactory, size_m: 0.5, source: Infinigen BushCoralFactory, license: BSD-3-Clause}
+  # shells and crabs
+  - {id: scallop, kind: factory, factory: infinigen.assets.objects.mollusk.generate.ScallopFactory, size_m: 0.10, source: Infinigen ScallopFactory, license: BSD-3-Clause}
+  - {id: clam, kind: factory, factory: infinigen.assets.objects.mollusk.generate.ClamFactory, size_m: 0.08, source: Infinigen ClamFactory, license: BSD-3-Clause}
+  - {id: mussel, kind: factory, factory: infinigen.assets.objects.mollusk.generate.MusselFactory, size_m: 0.07, source: Infinigen MusselFactory, license: BSD-3-Clause}
+  - {id: whelk, kind: factory, factory: infinigen.assets.objects.mollusk.generate.ConchFactory, size_m: 0.10, source: Infinigen ConchFactory, license: BSD-3-Clause}
+  - {id: volute, kind: factory, factory: infinigen.assets.objects.mollusk.generate.VoluteFactory, size_m: 0.10, source: Infinigen VoluteFactory, license: BSD-3-Clause}
+  - {id: crab, kind: factory, factory: infinigen.assets.objects.creatures.crustacean.CrabFactory, size_m: 0.18, source: Infinigen CrabFactory, license: BSD-3-Clause}
+  # out-of-place objects (anomalies)
+  - {id: old_tyre, kind: polyhaven, src: old_tyre}
+  - {id: rusted_wheel_rim_01, kind: polyhaven, src: rusted_wheel_rim_01}
+  - {id: antique_ceramic_vase_01, kind: polyhaven, src: antique_ceramic_vase_01}
+  - {id: ib_plasticbag, kind: factory, factory: seabed_scenes.ib_assets.plasticbag.PlasticbagFactory, size_m: 0.40, source: infinigenBenthic PlasticbagFactory, license: BSD-3-Clause}
+
+sediments:
+  - {id: sed_dense_sand,         kind: pbr, tex: dense_sand,         disp_m: 0.010, ripples_m: 0.015}
+  - {id: sed_damp_sand,          kind: pbr, tex: damp_sand,          disp_m: 0.010, ripples_m: 0.015}
+  - {id: sed_damp_beach_sand_02, kind: pbr, tex: damp_beach_sand_02, disp_m: 0.015}
+  - {id: sed_sand_02,            kind: pbr, tex: sand_02,            disp_m: 0.010}
+  - {id: sed_coast_sand_04,      kind: pbr, tex: coast_sand_04,      disp_m: 0.015}
+  - {id: sed_brown_mud_02,       kind: pbr, tex: brown_mud_02,       disp_m: 0.020}
+  - {id: sed_brown_mud_03,       kind: pbr, tex: brown_mud_03,       disp_m: 0.020}
+  - {id: sed_gravelly_sand,      kind: pbr, tex: gravelly_sand,      disp_m: 0.020}
+  - {id: sed_sandy_gravel_02,    kind: pbr, tex: sandy_gravel_02,    disp_m: 0.020}
+  - {id: sed_rocky_gravel,       kind: pbr, tex: rocky_gravel,       disp_m: 0.030}
+  - {id: sed_river_small_rocks,  kind: pbr, tex: river_small_rocks,  disp_m: 0.040}
+  - {id: sed_shell_floor_01,     kind: pbr, tex: shell_floor_01,     disp_m: 0.015}

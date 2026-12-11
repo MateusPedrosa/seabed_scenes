@@ -1,0 +1,150 @@
+# Scene template: temperate rocky reef and sediment seabed, with kelp, urchin barrens and shell beds. It holds all the rules a scene is drawn from; the seed picks one
+# scene. See docs/scene_rules.md for what each part does. Asset names refer to assets/catalogue.yaml.
+# Coordinates: local ENU, metres, origin at scene centre, z up (elevation, negative below surface).
+
+template: e1_ig
+description: Temperate rocky reef and sediment seabed, with kelp, urchin barrens and shell beds.
+
+grid:
+  size_m: 120.0
+  res_m: 0.1
+  survey_size_m: 60.0
+  oracle_res_m: 0.5
+
+terrain:
+  source: infinigen
+  ground_m: -25.0            # base seabed height (water surface at 0); Infinigen adds relief on top
+  mountain_m: [1.0, 4.0]     # height range of the mountain relief
+
+covariates:
+  slope_scale_m: 2.0
+  bpi_radii_m: [5.0, 25.0]
+  rugosity_detrend_m: 1.0
+  rugosity_window_m: 5.0
+
+habitat:
+  classes:
+    - {name: kelp_forest,   prevalence: 0.20}
+    - {name: urchin_barren, prevalence: 0.14}
+    - {name: bare_rock,     prevalence: 0.15}
+    - {name: gravel,        prevalence: 0.15}
+    - {name: sand,          prevalence: 0.16}
+    - {name: mud,           prevalence: 0.13}
+    - {name: shell_bed,     prevalence: 0.07, role: query, noise_corr_m: 2.5, rule_scale: 0.25, min_patches_in_survey: 4}   # weak terrain link: patchy, found by appearance
+  noise_corr_m: 8.0
+  noise_sigma: 1.0
+  min_patch_m2: 10.0
+  rule:
+    strengths: {strong: 3.0, weak: 1.0, none: 0.0}
+    covariates: [depth, slope, bpi_5, bpi_25, rugosity]
+    covariates_per_class: [1, 2]
+    weight_abs: [0.5, 1.5]
+    # Physical prior: sediment collects in lows and on gentle slopes; rock stays exposed on highs,
+    # ridges and steep / rugged ground. Each class draws its 1-2 covariates from its list with the given sign
+    # (+1 / -1; 0 = random sign). depth = -elevation (positive deeper). Kelp: no depth term. Shell bed (query class): only "gentle slope" fixed, the rest random (local covariates only).
+    # atypical_prob of scenes ignore the signs (fully random rule) so models cannot lean only on the prior.
+    atypical_prob: 0.12
+    signs:
+      kelp_forest:   {bpi_5: 1, bpi_25: 1, rugosity: 1, slope: 1}
+      urchin_barren: {bpi_25: 1, rugosity: 1, slope: 1, depth: 1}
+      bare_rock:     {bpi_5: 1, bpi_25: 1, slope: 1, rugosity: 1}
+      gravel:        {bpi_25: -1, slope: 1, rugosity: 1}      # coarse aprons at the foot of slopes, current-swept
+      sand:          {bpi_5: -1, bpi_25: -1, slope: -1, rugosity: -1}
+      mud:           {bpi_25: -1, slope: -1, rugosity: -1, depth: 1}
+      shell_bed:     {slope: -1, bpi_5: 0, rugosity: 0}     # local covariates only: broad trends (depth, bpi_25) merge it into 1 patch
+
+# Rock (the Infinigen terrain mesh, never reshaped): one Infinigen shader everywhere.
+rock_material: stone
+
+# Sediment = its own draped surface over the rock (seabed_scenes/ig_scene.py build_sediment_layer):
+#   z_cov = G_smooth(max_filter(rock top)) >= rock + clearance  (buries rock relief narrower than max_filter_m)
+#   z_sed = w z_cov + (1 - w)(G_smooth(rock) - edge_drop)       (dips under the rock at habitat edges -> outcrops)
+# Rock faces more than cull_margin_m under the sediment are deleted. dem_final = max(rock, sediment).
+# Texture per sediment habitat drawn per scene from the pool (Poly Haven CC0 photo textures).
+sediment_layer:
+  habitats: {sand: 1.0, mud: 1.0, shell_bed: 1.0, gravel: 1.0}
+  transition_m: 1.0
+  max_filter_m: 1.5
+  smooth_m: 1.0
+  clearance_m: 0.03
+  edge_drop_m: 1.0
+  max_burial_m: 0.8       # rock taller than this above the smoothed surface stays an outcrop (~8 % of sediment area)
+  cull_margin_m: 0.20
+  mesh_res_m: {survey: 0.025, outer: 0.10}
+  survey_margin_m: 2.0
+  pool_source: assets/catalogue.yaml
+  pool:
+    sand:      [sed_dense_sand, sed_damp_sand, sed_damp_beach_sand_02, sed_sand_02, sed_coast_sand_04]
+    mud:       [sed_brown_mud_02, sed_brown_mud_03]
+    gravel:    [sed_gravelly_sand, sed_sandy_gravel_02, sed_rocky_gravel, sed_river_small_rocks]
+    shell_bed: [sed_shell_floor_01]
+
+# Rock-sediment contact zone: sediment next to rock is coarser and darker (fines winnowed,
+# organic matter and shell hash trapped at the foot of the rock), with pebbles and shells along the edge.
+contact_zone:
+  width_m: [0.2, 0.5]
+  darken: 0.35
+  coarse_weight: 1.2
+  coarse_pool: [sed_rocky_gravel, sed_river_small_rocks, sed_sandy_gravel_02]
+  debris: {density_per_m2: 6.0, max_size_m: 0.12, scale: [0.3, 1.0],
+           items: {rock_ig: 0.7, mussel: 0.12, clam: 0.1, scallop: 0.08}}
+
+# Rock colour variation: tonal patches, encrusting cover (coralline algae / sponge crust
+# stand-in; crust colours from the palette, 2 per scene), silt dusting on up-facing rock near the sediment.
+rock_variation:
+  tone_amp: 0.25
+  tone_m: 3.0
+  silt_amount: 0.7
+  silt_reach_m: 1.5
+  silt_height_m: 0.6
+  # Infinigen lichen (as a rock crust) grown in patches on boulders / loose rocks.
+  # Not on the terrain rock: its 8-15 cm render-time displacement would float or bury the lichen.
+  lichen: {prob_scene: 0.5, items: [boulder_ig, rock_ig], cover: [0.1, 0.35], patch_m: [0.08, 0.3]}
+  encrust_cover: [0.05, 0.25]
+  encrust_scale_m: [0.4, 1.0]
+  # crust TINTS multiplying the rock colour (pink coralline, mauve, orange sponge, pale); not absolute colours
+  encrust_palette: [[1.6, 0.75, 0.85], [1.35, 0.9, 1.05], [1.7, 0.95, 0.4], [1.2, 1.15, 1.0]]
+
+# Dense small dressing (instances per m^2), scattered by the Blender stage as instances.
+# Each entry lists the assets it draws from, with weights.
+dressing:
+  kelp_plant:   {habitats: {kelp_forest: 3.0, bare_rock: 0.2}, items: {kelp_canopy: 0.7, kelp_juvenile: 0.3}}
+  urchin:       {habitats: {urchin_barren: 6.0, bare_rock: 1.0, kelp_forest: 0.3},
+                 items: {urchin_droebachiensis: 0.8, urchin_echinus: 0.2}}
+  seaweed:      {habitats: {kelp_forest: 2.0, bare_rock: 1.0, gravel: 0.3}, items: {seaweed_red: 0.6, seaweed_stock: 0.4}}
+  coral_small:  {habitats: {bare_rock: 1.5, urchin_barren: 0.2}, items: {leather_coral: 0.4, tube_coral: 0.3, star_coral: 0.3}}
+  shell:        {habitats: {shell_bed: 60.0, sand: 2.0, gravel: 2.0},
+                 items: {scallop: 0.3, clam: 0.25, mussel: 0.25, whelk: 0.1, volute: 0.1}}
+  crab:         {habitats: {sand: 0.02, mud: 0.03, gravel: 0.02, bare_rock: 0.02}, items: {crab: 1.0}}
+  rock_small:   {habitats: {gravel: 4.0, urchin_barren: 0.5, bare_rock: 0.5, sand: 0.05}, items: {rock_ig: 1.0}}
+
+# Discrete instances: exported individually (pose, size, role).
+objects:
+  coral_colony:
+    asset: bush_coral       # Lophelia-like colony
+    role: target
+    count: [6, 12]
+    region: survey
+    size_m: [0.6, 1.2]
+    affinity: {bare_rock: 1.0, urchin_barren: 0.5, kelp_forest: 0.2, gravel: 0.3, sand: 0.05, mud: 0.05, shell_bed: 0.05}
+    terrain: {bpi_25: 0.7}  # prefers raised ground
+  boulder:
+    asset: boulder_ig
+    role: distractor        # sonar look-alike for the coral colonies
+    process: cluster
+    parents: [15, 30]
+    children_mean: 5
+    cluster_radius_m: 4.0
+    region: scene
+    size_m: [0.5, 2.5]
+    affinity: {bare_rock: 1.0, urchin_barren: 1.0, kelp_forest: 0.8, gravel: 0.4, sand: 0.1, mud: 0.05, shell_bed: 0.1}
+    terrain: {slope: 0.7}
+
+# Out-of-context instances, rare: Poisson count with this mean per survey, any habitat.
+anomalies:
+  - {object: old_tyre,                mean_count: 0.3, habitats: all, size_m: [0.6, 0.6], region: survey}
+  - {object: rusted_wheel_rim_01,     mean_count: 0.25, habitats: all, size_m: [0.4, 0.4], region: survey}
+  - {object: antique_ceramic_vase_01, mean_count: 0.25, habitats: all, size_m: [0.44, 0.44], region: survey}
+  - {object: ib_plasticbag,           mean_count: 0.2, habitats: all, size_m: [0.3, 0.45], region: survey}
+
+structures: []
